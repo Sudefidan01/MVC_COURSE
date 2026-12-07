@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using WebApp.Models;
 
 namespace WebApp.Controllers
@@ -13,8 +13,9 @@ namespace WebApp.Controllers
         public IActionResult Edit(int? id)
         {
             ViewBag.Action = "edit";
-            var Category=new Category { CategoryId = id.HasValue ? id.Value : 0 };
-            return View(Category);
+            var category = CategoriesRepository.GetCategoryById(id ?? 0);
+            if (category == null) return NotFound();
+            return View(category);
         }
         [HttpPost]
         public IActionResult Edit(Category category)
@@ -24,6 +25,7 @@ namespace WebApp.Controllers
                 CategoriesRepository.UpdateCategory(category.CategoryId, category);
                 return RedirectToAction(nameof(Index));
             }
+            ViewBag.Action = "edit";
             return View(category);
         }
         public IActionResult Add() 
@@ -39,6 +41,7 @@ namespace WebApp.Controllers
                 CategoriesRepository.AddCategory(category);
                 return RedirectToAction(nameof(Index));
             }
+            ViewBag.Action = "add";
             return View(category);
         }
         public IActionResult Delete(int categoryId)
